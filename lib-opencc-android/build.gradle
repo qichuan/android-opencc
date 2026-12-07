@@ -1,25 +1,61 @@
-apply plugin: 'com.android.library'
+plugins {
+    id 'com.android.library'
+}
+
 android {
-    compileSdkVersion = 30
-    buildToolsVersion = "30.0.3"
-    ndkVersion "21.1.6352462"
+    namespace = 'com.zqc.opencc.android.lib'
+    compileSdk = 36
+    // NDK r28+ links shared libraries with 16 KB page alignment by default.
+    ndkVersion = "29.0.13113456"
 
     defaultConfig {
-        minSdkVersion 14
-        targetSdkVersion 30
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-    }
-    externalNativeBuild {
-        ndkBuild {
-            path 'src/main/jni/Android.mk'
+        minSdk = 21
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        consumerProguardFiles 'consumer-rules.pro'
+        externalNativeBuild {
+            ndkBuild {
+                abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+            }
         }
     }
 
-    dependencies {
-        androidTestImplementation('junit:junit:4.13.2')
-        androidTestImplementation 'androidx.test.ext:junit:1.1.2'
-        androidTestImplementation('androidx.test:core:1.3.0')
-        androidTestImplementation('androidx.test:runner:1.3.0')
-        androidTestImplementation('androidx.test:rules:1.3.0')
+    externalNativeBuild {
+        ndkBuild {
+            path = file('src/main/jni/Android.mk')
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    androidTestImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+    androidTestImplementation 'androidx.test:core:1.7.0'
+    androidTestImplementation 'androidx.test:runner:1.7.0'
+    androidTestImplementation 'androidx.test:rules:1.7.0'
+}
+
+// rapidjson 1.1.0 bundled in the OpenCC submodule fails to compile with the
+// clang shipped in NDK r28+. Apply the upstream fix to the submodule before
+// the native build, so the submodule itself can keep tracking upstream.
+def openccDir = rootProject.file('lib-opencc-android/src/main/jni/OpenCC')
+def openccPatch = rootProject.file('patches/opencc-rapidjson-clang19.patch')
+tasks.register('applyOpenccPatches') {
+    inputs.file(openccPatch)
+    doLast {
+        def alreadyApplied = providers.exec {
+            commandLine 'git', '-C', openccDir.path, 'apply', '--reverse', '--check', openccPatch.path
+            ignoreExitValue = true
+        }.result.get().exitValue == 0
+        if (!alreadyApplied) {
+            providers.exec {
+                commandLine 'git', '-C', openccDir.path, 'apply', openccPatch.path
+            }.result.get().assertNormalExitValue()
+        }
+    }
+}
+tasks.named('preBuild') { dependsOn 'applyOpenccPatches' }
