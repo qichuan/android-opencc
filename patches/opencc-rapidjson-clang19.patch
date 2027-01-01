@@ -1,0 +1,14 @@
+diff --git a/deps/rapidjson-1.1.0/rapidjson/document.h b/deps/rapidjson-1.1.0/rapidjson/document.h
+index e3e20df..e3bcd62 100644
+--- a/deps/rapidjson-1.1.0/rapidjson/document.h
++++ b/deps/rapidjson-1.1.0/rapidjson/document.h
+@@ -316,7 +316,8 @@ struct GenericStringRef {
+ 
+     GenericStringRef(const GenericStringRef& rhs) : s(rhs.s), length(rhs.length) {}
+ 
+-    GenericStringRef& operator=(const GenericStringRef& rhs) { s = rhs.s; length = rhs.length; }
++    //! Copy assignment operator not permitted - immutable type (upstream rapidjson fix for clang 19+)
++    GenericStringRef& operator=(const GenericStringRef& rhs) = delete;
+ 
+     //! implicit conversion to plain CharType pointer
+     operator const Ch *() const { return s; }

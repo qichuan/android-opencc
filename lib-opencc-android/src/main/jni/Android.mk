@@ -48,6 +48,7 @@ LOCAL_MODULE 	:= ChineseConverter
 LOCAL_C_INCLUDES += src/main/jni/OpenCC/src/
 LOCAL_STATIC_LIBRARIES := OpenCC
 LOCAL_LDLIBS  += -llog -landroid
+LOCAL_LDFLAGS += -Wl,-z,max-page-size=16384
 
 LOCAL_SRC_FILES := chineseconverter.cpp
 

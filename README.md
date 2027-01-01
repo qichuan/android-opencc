@@ -79,3 +79,21 @@ Feel free to feedback if there are any issues, and hope this library can be usef
 # References
 - https://github.com/BYVoid/OpenCC
 - https://github.com/gelosie/OpenCC/tree/master/iOS
+
+## Building
+
+The native library is built with NDK r29, so `libChineseConverter.so` is 16 KB page
+aligned for all ABIs (required by Google Play for apps targeting Android 15+).
+
+Requirements: JDK 17+, Android SDK 36, NDK 29.0.13113456 (AGP 9.3.1 / Gradle 9.7.1).
+The minimum supported API level is 21, the lowest level supported by NDK r29.
+
+`patches/opencc-rapidjson-clang19.patch` fixes the bundled rapidjson 1.1.0 for the clang
+shipped in recent NDKs. It is applied to the OpenCC submodule automatically by the
+`applyOpenccPatches` task, so the submodule keeps tracking upstream.
+
+```sh
+git submodule update --init
+./gradlew :lib-opencc-android:assembleRelease
+# -> lib-opencc-android/build/outputs/aar/lib-opencc-android-release.aar
+```
