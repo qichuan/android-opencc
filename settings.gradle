@@ -16,5 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = 'android-opencc'
 include ':lib-opencc-android'
-// The demo app depends on the old JitPack artifact and is not part of this build.
-// include ':app'
+include ':app'
